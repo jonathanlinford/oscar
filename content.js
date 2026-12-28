@@ -267,7 +267,13 @@
     };
   }
 
+  function matchesPage(rule) {
+    return hostMatches(rule.domainPattern, location.href) &&
+      (!rule.textPattern || textMatches(rule.textPattern, rule.textMode, document.body?.innerText || ''));
+  }
+
   async function startClosure(rule, delay) {
+    const matchedUrl = location.href;
     // Belt-and-suspenders — clear any stray overlays from an earlier match
     // before adding a new one.
     document.querySelectorAll('[data-oscar-overlay]').forEach((el) => el.remove());
@@ -276,9 +282,10 @@
     const label = location.hostname || rule.domainPattern || 'Matched rule';
     const overlay = createOverlay(label, theme);
 
-    const state = { cancelled: false, intervalId: null };
+    const state = { cancelled: false, finished: false, intervalId: null };
 
     overlay.onCancel(() => {
+      if (state.finished || state.cancelled) return;
       state.cancelled = true;
       if (state.intervalId) clearInterval(state.intervalId);
       overlay.dismiss();
@@ -296,6 +303,26 @@
       delayMs: delay,
     });
 
+    async function finish() {
+      const current = (await getRules()).find((r) => r.id === rule.id);
+      if (state.cancelled) return;
+      state.finished = true;
+      if (!current || location.href !== matchedUrl ||
+          current.domainPattern !== rule.domainPattern || current.textPattern !== rule.textPattern ||
+          current.textMode !== rule.textMode || current.delayMs !== rule.delayMs ||
+          !matchesPage(current)) {
+        overlay.dismiss();
+        chrome.runtime.sendMessage({ type: 'MATCH_EXPIRED' });
+        return;
+      }
+      chrome.runtime.sendMessage({
+        type: 'CLOSE_TAB',
+        ruleId: rule.id,
+        ruleName: rule.domainPattern || label,
+        delayMs: delay,
+      });
+    }
+
     function tick() {
       if (state.cancelled) return;
       const remaining = Math.max(0, endTime - Date.now());
@@ -304,16 +331,12 @@
       chrome.runtime.sendMessage({ type: 'MATCH_TICK', seconds });
       if (remaining <= 0) {
         clearInterval(state.intervalId);
-        chrome.runtime.sendMessage({
-          type: 'CLOSE_TAB',
-          ruleId: rule.id,
-          ruleName: rule.domainPattern || label,
-        });
+        finish();
       }
     }
 
-    tick();
     state.intervalId = setInterval(tick, TICK_INTERVAL_MS);
+    tick();
   }
 
   async function check() {
@@ -323,12 +346,8 @@
       const rules = await getRules();
       if (!rules.length) return;
 
-      const url = location.href;
-      const text = (document.body && document.body.innerText) || '';
-
       for (const rule of rules) {
-        if (!hostMatches(rule.domainPattern, url)) continue;
-        if (!textMatches(rule.textPattern, rule.textMode || 'substring', text)) continue;
+        if (!matchesPage(rule)) continue;
 
         queuedRuleId = rule.id;
         const delay = typeof rule.delayMs === 'number' ? rule.delayMs : DEFAULT_DELAY_MS;

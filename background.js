@@ -19,6 +19,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
 
+  if (msg.type === 'MATCH_EXPIRED') {
+    resetTab(chrome.action, tabId);
+    return;
+  }
+
   if (msg.type === 'CANCEL_MATCH') {
     console.log('Oscar: cancelled by user');
     resetTab(chrome.action, tabId);
