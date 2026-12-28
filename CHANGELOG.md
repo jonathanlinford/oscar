@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Fixed
+* Stats now count a close only after Chrome removes the tab. A failed close clears the countdown badge.
 * Oscar leaves the tab open if the URL, matching page text or rule changes during the countdown. A zero-second delay now sends only one close request.
 * Custom rules start disabled so they cannot close an entire site while you edit them. Library presets still work immediately.
 * Popup: "Manage rules…" did nothing on tabs whose URL Chrome withholds (new tab page, `chrome://` pages, the Web Store, other extensions' pages). With the `tabs` permission gone as of 0.1.22, `tab.url` is only populated for pages Oscar has host access to, and the early return for "no URL" also skipped wiring the options button. The button is now wired unconditionally, and "Create rule from this tab" is disabled with an explanation on non-http(s) pages instead of silently doing nothing (or, before 0.1.22, creating a useless `newtab/*` rule). Rule derivation moved into `matching.js` as `patternFromUrl` with unit tests

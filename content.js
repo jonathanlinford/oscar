@@ -307,11 +307,11 @@
       const current = (await getRules()).find((r) => r.id === rule.id);
       if (state.cancelled) return;
       state.finished = true;
+      overlay.dismiss();
       if (!current || location.href !== matchedUrl ||
           current.domainPattern !== rule.domainPattern || current.textPattern !== rule.textPattern ||
           current.textMode !== rule.textMode || current.delayMs !== rule.delayMs ||
           !matchesPage(current)) {
-        overlay.dismiss();
         chrome.runtime.sendMessage({ type: 'MATCH_EXPIRED' });
         return;
       }

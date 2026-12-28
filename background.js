@@ -8,7 +8,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (tabId == null) return;
 
   if (msg.type === 'MATCH_PENDING') {
-    console.log(`Oscar: matched "${msg.ruleName}" on ${sender.tab.url}`);
     markTabClosing(chrome.action, tabId, msg.ruleName);
     return;
   }
@@ -27,24 +26,32 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'CANCEL_MATCH') {
     console.log('Oscar: cancelled by user');
     resetTab(chrome.action, tabId);
-    Analytics.recordCancel({ ruleId: msg.ruleId, ruleName: msg.ruleName });
+    Analytics.recordCancel({ ruleId: msg.ruleId, ruleName: msg.ruleName })
+      .catch((err) => console.warn('Oscar: could not save cancellation', err));
     return;
   }
 
   if (msg.type === 'CLOSE_TAB') {
-    Analytics.recordClose({
-      url: sender.tab.url,
-      ruleId: msg.ruleId,
-      ruleName: msg.ruleName,
-      delayMs: msg.delayMs,
-    });
-    chrome.tabs
-      .remove(tabId)
-      .then(() => sendResponse({ ok: true }))
-      .catch((err) => {
+    chrome.tabs.remove(tabId).then(
+      async () => {
+        try {
+          await Analytics.recordClose({
+            url: sender.tab.url,
+            ruleId: msg.ruleId,
+            ruleName: msg.ruleName,
+            delayMs: msg.delayMs,
+          });
+        } catch (err) {
+          console.warn('Oscar: could not save close', err);
+        }
+        sendResponse({ ok: true });
+      },
+      (err) => {
+        resetTab(chrome.action, tabId);
         console.warn('Oscar: close failed', err);
         sendResponse({ ok: false, error: String(err) });
-      });
+      },
+    );
     return true;
   }
 });

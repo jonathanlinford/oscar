@@ -14,6 +14,7 @@ async function launch(delayMs = 2000) {
   let tick;
   let cancel;
   const messages = [];
+  const classes = [];
   const rules = [{
     id: 'launch', enabled: true, domainPattern: 'example.com/*',
     textPattern: 'Opening app', textMode: 'substring', delayMs,
@@ -22,7 +23,7 @@ async function launch(delayMs = 2000) {
   const body = { innerText: 'Opening app', appendChild() {} };
   function element(tag) {
     return {
-      style: {}, classList: { add() {} }, appendChild() {}, setAttribute() {},
+      style: {}, classList: { add(name) { classes.push(name); } }, appendChild() {}, setAttribute() {},
       attachShadow: () => element('shadow'),
       addEventListener(event, fn) {
         if (tag === 'button' && event === 'click') cancel = fn;
@@ -43,7 +44,7 @@ async function launch(delayMs = 2000) {
   });
   await flush();
   return {
-    messages, rules, body, location,
+    messages, rules, body, location, classes,
     cancel: () => cancel(),
     async advance() { now += 2000; tick?.(); await flush(); },
   };
@@ -72,6 +73,7 @@ for (const delay of [0, 2000]) {
     await tab.advance();
     const closes = tab.messages.filter((msg) => msg.type === 'CLOSE_TAB');
     assert.equal(closes.length, 1);
+    assert.ok(tab.classes.includes('leaving'), 'dismiss the toast even if the tab stays open');
     assert.equal(closes[0].delayMs, delay);
   });
 }
