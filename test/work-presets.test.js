@@ -14,7 +14,7 @@ function element() {
     get firstChild() { return this.children[0]; },
     setAttribute(key, value) { this[key] = value; },
     addEventListener(key, fn) { this.events[key] = fn; },
-    querySelector() { return null; },
+    querySelector(selector) { return selector === '.modal-close' ? element() : null; },
   };
 }
 
