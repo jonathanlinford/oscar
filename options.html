@@ -23,6 +23,7 @@
           <h2>Rules</h2>
           <button id="rules-help" class="help-icon" type="button" aria-label="How matching works" aria-haspopup="dialog">?</button>
         </div>
+        <button id="add-cleanup" class="ghost">Add cleanup rule</button>
         <button id="add-rule" class="primary">Add rule</button>
       </div>
       <p class="library-intro">Custom rules start disabled. Check the box when you’re ready to turn one on.</p>
@@ -45,6 +46,10 @@
       </div>
       <p class="library-intro">One-click presets for common desktop-app deep links. Tweak the text pattern after adding if the page doesn't match.</p>
       <div id="library-grid" class="library-grid"></div>
+      <div id="work-presets" hidden>
+        <button id="check-profile" class="ghost" type="button">Check for work presets</button>
+        <span id="profile-status" role="status"></span>
+      </div>
     </section>
 
     <section id="stats-section">
@@ -127,6 +132,7 @@
   </dialog>
 
   <script src="matching.js"></script>
+  <script src="profile.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

@@ -33,6 +33,7 @@ EXTENSION_FILES=(
   background.js
   content.js
   matching.js
+  profile.js
   options.html
   options.js
   options.css

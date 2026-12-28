@@ -77,3 +77,29 @@
   if (typeof window !== 'undefined') window.OscarMatching = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
+
+self.OscarMatching.cleanupTarget = function cleanupTarget(url, allowRedo = false) {
+  if (!url || !/^https?:\/\//.test(url)) return;
+  const { origin, pathname, hostname } = new URL(url);
+  const site = hostname.replace(/\.$/, '');
+  const redoSite = site === 'lgtm.redo.builders' || site === 'gitlab.redo.builders';
+  if (redoSite && !allowRedo) return;
+  if (origin === 'https://lgtm.redo.builders') {
+    const review = pathname.match(/^\/mr\/(\d+)\/(\d+)(?:\/diffs?)?\/?$/);
+    if (!review) return { key: url, redoSite };
+    const [, project, number] = review;
+    return {
+      redoSite,
+      key: origin + '/mr/' + project + '/' + number,
+      api: 'https://gitlab.com/api/v4/projects/' + project + '/merge_requests/' + number,
+    };
+  }
+  const match = pathname.match(/^\/(.+?)\/-\/merge_requests\/(\d+)(?:\/diffs?)?\/?$/);
+  if (!match) return { key: url, redoSite };
+
+  const [, project, number] = match;
+  const key = origin + '/' + project + '/-/merge_requests/' + number;
+  if (!origin.startsWith('https://')) return { key, redoSite };
+  const path = project.split("/").join("%2F");
+  return { key, redoSite, api: origin + '/api/v4/projects/' + path + '/merge_requests/' + number };
+};

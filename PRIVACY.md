@@ -1,8 +1,8 @@
 # Oscar Privacy Policy
 
-**Effective:** April 2026
+**Effective:** December 2026
 
-Oscar is designed to work entirely on your device. It does not collect, transmit, or share any personal information with the Oscar maintainers or any third party.
+Oscar processes your rules on your device. It sends no analytics or account information to the Oscar maintainers.
 
 ## What Oscar stores locally
 
@@ -16,7 +16,7 @@ You can reset the analytics at any time from the **Stats** section of the Oscar 
 
 * No telemetry, crash reporting, or usage reporting to any remote service
 * No third-party analytics SDKs
-* No account or sign-in required
+* No Oscar account required
 * No ads or tracking scripts
 * No cross-site user identification
 
@@ -24,9 +24,15 @@ You can reset the analytics at any time from the **Stats** section of the Oscar 
 
 Oscar's content script runs on all pages (`<all_urls>` host permission) so it can check whether the rendered page text matches any of your rules. It reads `document.body.innerText` locally in the browser, compares it against your configured patterns, and discards the result. The page content is never persisted, logged, or transmitted.
 
+## Work presets
+
+When you choose **Check for work presets**, Chrome asks for permission to share your primary profile email. Oscar checks its domain locally to decide which presets and sites can use cleanup. Oscar does not save, log, sync or transmit the email or account ID. You can remove access from the rule library. Generic cleanup and landing-page rules work without this permission.
+
 ## Network requests
 
-The only external HTTP request Oscar ever makes is to Google's public favicon service:
+If you enable closed or merged request cleanup, Oscar checks matching merge requests every five minutes. It sends project and request identifiers to the matching GitLab server using your existing browser session. LGTM links use GitLab.com. The email from the Chrome profile check is never included.
+
+The options page can request missing icons from Google's public favicon service at
 
 ```
 https://www.google.com/s2/favicons?domain=<host>&sz=32
@@ -40,7 +46,10 @@ This request happens only on the Oscar options page, only for domains that are n
 | --- | --- |
 | `storage` | Save your rules, theme, and local analytics |
 | `favicon` | Display site favicons from Chrome's local cache on the options page |
-| `<all_urls>` (host) | Run the content script on any page where a rule might apply |
+| `alarms` | Schedule cleanup every five minutes |
+| `identity` | Detect profile sign-in changes |
+| `identity.email` (optional) | Check the primary Chrome account domain for work presets |
+| `<all_urls>` (host) | Match pages and tab URLs and check requests on configured GitLab hosts |
 
 ## Source code
 

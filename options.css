@@ -625,6 +625,14 @@ button.ghost:hover {
   max-width: 56ch;
 }
 
+#work-presets {
+  margin-top: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+#check-profile { margin: 0 8px 6px 0; }
+
 .library-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

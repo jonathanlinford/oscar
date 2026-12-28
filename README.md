@@ -6,7 +6,7 @@
 
 Oscar watches for the "we've opened this in the desktop app" landing pages that Slack, Zoom, Microsoft Teams, and similar apps leave behind after firing their deep links. It closes those tabs for you automatically, with a live countdown, a Cancel button, and per-tab visual feedback.
 
-It is completely local. No accounts, no telemetry, no servers.
+Oscar has no account system or telemetry. Landing-page matching runs locally.
 
 ## Features
 
@@ -41,11 +41,23 @@ Open the options page from `chrome://extensions` &rarr; Oscar &rarr; **Extension
 * **Text pattern** &mdash; case-insensitive substring (or regex) that must appear on the rendered page before Oscar fires. Leave blank to match any page on the domain.
 * **Delay (s)** &mdash; how long Oscar waits after matching before closing, giving the page's deep-link handler time to fire the `slack://`, `zoommtg://`, etc. protocol.
 
+### Tab cleanup
+
+Choose **Add cleanup rule** and enter a domain pattern to remove duplicate URLs within each window. Oscar prefers the active tab, then the most recently accessed tab. GitLab overview, `/diff`, and `/diffs` views count as duplicates for the same project and MR number, including links with query strings or anchors.
+
+Generic duplicate and GitLab cleanup work without Chrome sign-in. Separate domain patterns with commas. If you enable status checks, Oscar uses your browser session to query the matching GitLab instance. Every five minutes it can close matched tabs without a countdown, including the active tab for a confirmed closed or merged request. It skips pinned and audible tabs.
+
+### Work presets
+
+Under **Rule library**, choose **Check for work presets** and allow Chrome to share your profile email with Oscar. The **Redo Engineer** preset and cleanup on `lgtm.redo.builders` and `gitlab.redo.builders` require a primary Chrome account at `@getredo.com` or `@redo.com`. Sync can be off. Signing into a website alone doesn't qualify.
+
+The preset enables duplicate and closed or merged request cleanup on those sites and GitLab.com. Signing out or choosing **Remove email access** hides and pauses the preset, including its GitLab.com rules. Other custom rules still work on public sites.
+
 ## Privacy
 
-Oscar does not collect, transmit, or share any personal information. See [PRIVACY.md](PRIVACY.md) for the full policy.
+Oscar checks the email locally and never saves or sends it. See [PRIVACY.md](PRIVACY.md) for the full policy.
 
-The only external request Oscar ever makes is to Google's public favicon service (`https://www.google.com/s2/favicons`), and only from the options page, for rule and library-preset domains whose favicon is not already in Chrome's local cache.
+The options page can request missing favicons from Google. Status checks send the project and request identifiers to GitLab.
 
 ## Development
 
@@ -57,6 +69,7 @@ The extension is vanilla JavaScript with no build step. Edit the source, reload 
 manifest.json           Chrome extension manifest (v3)
 background.js           Service worker: messaging, icon/badge state, analytics wiring
 content.js              Page content script: in-page toast, Cancel button, match loop
+profile.js              Optional work profile checks for settings and cleanup
 matching.js             Shared domain/text matching helpers (content + unit tests)
 action-presenter.js     Pure helpers that drive the toolbar icon / badge / title
 analytics.js            Shared analytics module (background + options page)
