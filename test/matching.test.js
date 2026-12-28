@@ -182,10 +182,11 @@ test('cleanup groups overview and diff views within one project', () => {
 test('LGTM diff and overview share a project-scoped GitLab status check', () => {
   const { cleanupTarget } = OscarMatching;
   const mr = 'https://lgtm.redo.builders/mr/82623797/11350';
-  const target = cleanupTarget(mr);
+  assert.equal(cleanupTarget(mr), undefined);
+  const target = cleanupTarget(mr, true);
   assert.equal(target.api, 'https://gitlab.com/api/v4/projects/82623797/merge_requests/11350');
-  assert.deepEqual(cleanupTarget(mr + '/diff?file=a#L2'), target);
-  assert.deepEqual(cleanupTarget(mr + '/diffs'), target);
-  assert.notEqual(cleanupTarget(mr.replace('82623797', '123')).key, target.key);
+  assert.deepEqual(cleanupTarget(mr + '/diff?file=a#L2', true), target);
+  assert.deepEqual(cleanupTarget(mr + '/diffs', true), target);
+  assert.notEqual(cleanupTarget(mr.replace('82623797', '123'), true).key, target.key);
   assert.equal(cleanupTarget(mr.replace('lgtm.redo.builders', 'example.org')).api, undefined);
 });

@@ -16,8 +16,11 @@ function worker({ remove, recordClose }) {
     chrome: {
       runtime: { onMessage: { addListener(fn) { listener = fn; } } },
       tabs: { remove },
+      alarms: { onAlarm: { addListener() {} }, get: async () => ({}) },
     },
     self: {
+      OscarProfile: {},
+      OscarMatching: {},
       OscarAnalytics: { recordClose },
       OscarActionPresenter: { resetTab: (_, id) => resets.push(id) },
     },
