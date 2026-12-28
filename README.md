@@ -35,7 +35,7 @@ It is completely local. No accounts, no telemetry, no servers.
 
 ## Usage
 
-Open the options page from `chrome://extensions` &rarr; Oscar &rarr; **Extension options**, or right-click the toolbar icon &rarr; **Options**. Add a rule by clicking **+ Add** on any preset in the **Rule library**, or build one by hand:
+Open the options page from `chrome://extensions` &rarr; Oscar &rarr; **Extension options**, or right-click the toolbar icon &rarr; **Options**. Add a rule by clicking **+ Add** on any preset in the **Rule library**, or build one by hand. Custom rules created here or from the toolbar start disabled. Check the box next to the rule once you’ve reviewed the domain and text.
 
 * **Domain pattern** &mdash; matches against `hostname` or `hostname + pathname`. Use `*` as a wildcard. Examples: `*.slack.com/archives/*`, `zoom.us/j/*`, `meet.google.com/*`. A leading `www.` is ignored on both sides, so `www.google.com/*` also matches `google.com`, and `argusleader.com/*` also matches `www.argusleader.com`.
 * **Text pattern** &mdash; case-insensitive substring (or regex) that must appear on the rendered page before Oscar fires. Leave blank to match any page on the domain.
