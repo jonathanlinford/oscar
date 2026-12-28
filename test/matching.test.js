@@ -149,3 +149,19 @@ describe('patternFromUrl', () => {
     assert.equal(patternFromUrl('not a url'), null);
   });
 });
+
+describe('createRuleDraft', () => {
+  test('popup and manual drafts stay disabled until the user opts in', () => {
+    const popup = OscarMatching.createRuleDraft('example.com/*');
+    const manual = OscarMatching.createRuleDraft();
+    assert.equal(popup.domainPattern, 'example.com/*');
+    assert.equal(manual.domainPattern, '');
+    assert.notEqual(popup.id, manual.id);
+    for (const draft of [popup, manual]) {
+      assert.equal(draft.enabled, false);
+      assert.equal(draft.textPattern, '');
+      assert.equal(draft.textMode, 'substring');
+      assert.equal(draft.delayMs, 2000);
+    }
+  });
+});

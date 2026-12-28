@@ -48,18 +48,9 @@ async function init() {
   addBtn.addEventListener('click', async () => {
     const { rules = [] } = await chrome.storage.sync.get('rules');
 
-    const newRule = {
-      id: crypto.randomUUID(),
-      domainPattern,
-      textPattern: '',
-      textMode: 'substring',
-      delayMs: 2000,
-      enabled: true,
-    };
-
-    rules.push(newRule);
+    rules.push(window.OscarMatching.createRuleDraft(domainPattern));
     await chrome.storage.sync.set({ rules });
-    $('#status').textContent = 'Rule added. Opening options…';
+    $('#status').textContent = 'Draft saved. Enable it when ready.';
     setTimeout(() => chrome.runtime.openOptionsPage(), 400);
   });
 }

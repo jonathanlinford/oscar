@@ -182,17 +182,6 @@ function buildFaviconImg(pattern) {
   return img;
 }
 
-function blankRule() {
-  return {
-    id: crypto.randomUUID(),
-    domainPattern: '',
-    textPattern: '',
-    textMode: 'substring',
-    delayMs: 2000,
-    enabled: true,
-  };
-}
-
 async function loadRules() {
   const { rules = [] } = await chrome.storage.sync.get('rules');
   return rules;
@@ -266,7 +255,8 @@ function buildRuleRow(rule, index) {
 
   const enabledInput = el('input', {
     type: 'checkbox',
-    checked: !!rule.enabled,
+    checked: rule.enabled !== false,
+    'aria-label': 'Enable rule',
     dataset: { field: 'enabled' },
   });
   const enabledCell = el('div', { className: 'on-cell' }, [enabledInput]);
@@ -892,7 +882,7 @@ rulesList.addEventListener('dragend', () => {
 });
 
 $('#add-rule').addEventListener('click', async () => {
-  const rule = blankRule();
+  const rule = window.OscarMatching.createRuleDraft();
   currentRules.push(rule);
   expandedRuleIds.add(rule.id);
   await saveRules(currentRules);

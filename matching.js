@@ -60,7 +60,18 @@
     }
   }
 
-  const api = { globToRegex, hostMatches, textMatches, patternFromUrl };
+  function createRuleDraft(domainPattern = '') {
+    return {
+      id: crypto.randomUUID(),
+      domainPattern,
+      textPattern: '',
+      textMode: 'substring',
+      delayMs: 2000,
+      enabled: false,
+    };
+  }
+
+  const api = { createRuleDraft, globToRegex, hostMatches, textMatches, patternFromUrl };
 
   if (typeof self !== 'undefined') self.OscarMatching = api;
   if (typeof window !== 'undefined') window.OscarMatching = api;
