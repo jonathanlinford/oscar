@@ -99,3 +99,9 @@ Contributions welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before ope
 ## License
 
 Oscar is released under the [MIT License](LICENSE). Do whatever you want with it.
+
+### Tab cleanup
+
+Choose **Add cleanup rule** and enter a domain pattern to remove duplicate URLs within each window. Oscar prefers the active tab, then the most recently accessed tab. GitLab overview, `/diff`, and `/diffs` views count as duplicates for the same project and MR number, including links with query strings or anchors.
+
+Install **Redo Engineer** from the rule library to enable both duplicate and closed or merged request cleanup on LGTM, gitlab.redo.builders and GitLab.com. Separate multiple patterns with commas. LGTM links use the GitLab.com API with the project ID from the URL. Edit the domain pattern for a self-hosted GitLab instance. Status cleanup queries the matching site's GitLab API using your browser session. Failed checks leave the merge status unknown. Cleanup runs every five minutes without a countdown and skips pinned or audible tabs.

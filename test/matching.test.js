@@ -165,3 +165,27 @@ describe('createRuleDraft', () => {
     }
   });
 });
+test('cleanup groups overview and diff views within one project', () => {
+  const { cleanupTarget } = OscarMatching;
+  const mr = 'https://gitlab.com/team/sub/project/-/merge_requests/42';
+  const target = cleanupTarget(mr);
+  assert.equal(target.api, 'https://gitlab.com/api/v4/projects/team%2Fsub%2Fproject/merge_requests/42');
+  for (const suffix of ['/diff', '/diffs?version=2#file', '/']) {
+    assert.deepEqual(cleanupTarget(mr + suffix), target);
+  }
+  assert.notEqual(cleanupTarget(mr.replace('project', 'other')).key, target.key);
+  assert.notEqual(cleanupTarget(mr + '/commits').key, target.key);
+  assert.equal(cleanupTarget('https://example.org/?q=a').key, 'https://example.org/?q=a');
+  assert.equal(cleanupTarget('chrome://settings'), undefined);
+});
+
+test('LGTM diff and overview share a project-scoped GitLab status check', () => {
+  const { cleanupTarget } = OscarMatching;
+  const mr = 'https://lgtm.redo.builders/mr/82623797/11350';
+  const target = cleanupTarget(mr);
+  assert.equal(target.api, 'https://gitlab.com/api/v4/projects/82623797/merge_requests/11350');
+  assert.deepEqual(cleanupTarget(mr + '/diff?file=a#L2'), target);
+  assert.deepEqual(cleanupTarget(mr + '/diffs'), target);
+  assert.notEqual(cleanupTarget(mr.replace('82623797', '123')).key, target.key);
+  assert.equal(cleanupTarget(mr.replace('lgtm.redo.builders', 'example.org')).api, undefined);
+});

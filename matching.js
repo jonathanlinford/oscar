@@ -77,3 +77,25 @@
   if (typeof window !== 'undefined') window.OscarMatching = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
+
+self.OscarMatching.cleanupTarget = function cleanupTarget(url) {
+  if (!url || !/^https?:\/\//.test(url)) return;
+  const { origin, pathname } = new URL(url);
+  if (origin === 'https://lgtm.redo.builders') {
+    const review = pathname.match(/^\/mr\/(\d+)\/(\d+)(?:\/diffs?)?\/?$/);
+    if (!review) return { key: url };
+    const [, project, number] = review;
+    return {
+      key: origin + '/mr/' + project + '/' + number,
+      api: 'https://gitlab.com/api/v4/projects/' + project + '/merge_requests/' + number,
+    };
+  }
+  const match = pathname.match(/^\/(.+?)\/-\/merge_requests\/(\d+)(?:\/diffs?)?\/?$/);
+  if (!match) return { key: url };
+
+  const [, project, number] = match;
+  const key = origin + '/' + project + '/-/merge_requests/' + number;
+  if (!origin.startsWith('https://')) return { key };
+  const path = project.split("/").join("%2F");
+  return { key, api: origin + '/api/v4/projects/' + path + '/merge_requests/' + number };
+};

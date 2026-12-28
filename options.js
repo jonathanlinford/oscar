@@ -13,6 +13,13 @@ let dragSourceId = null;
 
 const RULE_LIBRARY = [
   {
+    name: 'Redo Engineer',
+    domainPattern: 'lgtm.redo.builders/mr/*, gitlab.redo.builders/*/-/merge_requests/*, gitlab.com/*/-/merge_requests/*',
+    cleanup: true,
+    closeDuplicates: true,
+    closeMerged: true,
+  },
+  {
     name: 'Slack message link',
     domainPattern: '*.slack.com/*',
     textPattern: 'You can also open this link in your browser',
@@ -216,7 +223,7 @@ function validateRow(row, rule) {
     ? ''
     : 'A domain pattern is required. Example: *.slack.com/*';
 
-  const showTextWarning = domainOk && !textPresent;
+  const showTextWarning = domainOk && !textPresent && !rule.cleanup;
   textInput.classList.toggle('warning', showTextWarning);
   textInput.title = showTextWarning
     ? 'Warning: with no text pattern, this rule will match every page on the domain.'
@@ -230,6 +237,7 @@ function validateRow(row, rule) {
 }
 
 function statusSummary(rule) {
+  if (rule.cleanup) return 'Tab cleanup';
   const seconds = ((rule.delayMs ?? 2000) / 1000).toFixed(1).replace(/\.0$/, '');
   const mode = (rule.textMode || 'substring') === 'regex' ? 'Regex' : 'Substring';
   return `${seconds}s · ${mode}`;
@@ -271,7 +279,7 @@ function buildRuleRow(rule, index) {
     nameCol.appendChild(
       el('span', { className: 'rule-domain', textContent: rule.domainPattern }),
     );
-    if (!textPresent) {
+    if (!textPresent && !rule.cleanup) {
       nameCol.appendChild(
         el('span', {
           className: 'rule-badge warning',
@@ -386,7 +394,22 @@ function buildRuleRow(rule, index) {
   meta.appendChild(deleteBtn);
 
   detail.appendChild(domainField);
-  detail.appendChild(textField);
+  if (rule.cleanup) {
+    for (const [field, label] of [
+      ['closeDuplicates', 'Close duplicate tabs in this window'],
+      ['closeMerged', 'Close closed or merged requests on GitLab and LGTM using your signed-in session'],
+    ]) {
+      detail.appendChild(el('label', {}, [
+        el('input', { type: 'checkbox', checked: rule[field], dataset: { field } }),
+        document.createTextNode(label),
+      ]));
+    }
+    detail.appendChild(el('p', { textContent: 'Runs every five minutes without a countdown. Pinned and audible tabs are protected.' }));
+    modePair.hidden = true;
+    delayPair.hidden = true;
+  } else {
+    detail.appendChild(textField);
+  }
   detail.appendChild(meta);
 
   row.appendChild(summary);
@@ -410,7 +433,7 @@ function normalizePattern(p) {
 function isPresetInstalled(preset) {
   const target = normalizePattern(preset.domainPattern);
   if (!target) return false;
-  return currentRules.some((r) => normalizePattern(r.domainPattern) === target);
+  return currentRules.some((r) => normalizePattern(r.domainPattern) === target && !!r.cleanup === !!preset.cleanup);
 }
 
 function buildLibraryCard(preset) {
@@ -442,7 +465,7 @@ function buildLibraryCard(preset) {
   const domainCode = el('code', { textContent: preset.domainPattern });
   const textLine = el('div', {
     className: 'library-text',
-    textContent: preset.textPattern ? `"${preset.textPattern}"` : '(any text)',
+    textContent: preset.cleanup ? 'Close duplicates and closed or merged requests on GitLab and LGTM' : preset.textPattern ? `"${preset.textPattern}"` : '(any text)',
   });
   details.appendChild(domainCode);
   details.appendChild(textLine);
@@ -683,7 +706,7 @@ function rebuildNameCol(row, rule) {
     nameCol.appendChild(
       el('span', { className: 'rule-domain', textContent: rule.domainPattern }),
     );
-    if (!textPresent) {
+    if (!textPresent && !rule.cleanup) {
       nameCol.appendChild(
         el('span', {
           className: 'rule-badge warning',
@@ -881,15 +904,23 @@ rulesList.addEventListener('dragend', () => {
   dragSourceId = null;
 });
 
-$('#add-rule').addEventListener('click', async () => {
+$('#add-rule').addEventListener('click', () => addRule(false));
+$('#add-cleanup').addEventListener('click', () => addRule(true));
+
+async function addRule(cleanup) {
   const rule = window.OscarMatching.createRuleDraft();
+  if (cleanup) {
+    rule.cleanup = true;
+    rule.closeDuplicates = true;
+    rule.closeMerged = false;
+  }
   currentRules.push(rule);
   expandedRuleIds.add(rule.id);
   await saveRules(currentRules);
   render();
   const domainInput = rulesList.querySelector('.rule-row:last-child input[data-field="domainPattern"]');
   if (domainInput) domainInput.focus();
-});
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync' || !changes.rules) return;

@@ -24,7 +24,7 @@
   async function getRules() {
     try {
       const { rules = [] } = await chrome.storage.sync.get('rules');
-      return rules.filter((r) => r.enabled !== false);
+      return rules.filter((r) => r.enabled !== false && !r.cleanup);
     } catch {
       return [];
     }

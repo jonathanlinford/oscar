@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 * README: the Google favicon fallback fires for rule domains too, not only library presets — wording corrected to match `PRIVACY.md`
 
 ### Added
+* Configurable tab cleanup rules and a Redo Engineer preset for duplicate and merged GitLab requests.
 * `RELEASING.md`: end-to-end release process, how to mint/rotate the Web Store OAuth credentials, and a recovery playbook for `invalid_grant`, `invalid_client`, missing secrets, and upload-without-publish
 
 ### Changed
